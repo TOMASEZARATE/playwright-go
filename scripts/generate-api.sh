@@ -24,6 +24,11 @@ mv $PLAYWRIGHT_DIR/utils/doclint/generate_types/go/generated-{enums,interfaces,s
 go fmt generated-{enums,interfaces,structs}.go > /dev/null
 gofumpt -w generated-{enums,interfaces,structs}.go > /dev/null
 
+# ToHaveScreenshot lives in this module (pixel diff and baselines). The doc
+# generator does not emit it, so restore the methods after every regeneration.
+go run scripts/inject-screenshot-api/main.go
+gofumpt -w generated-interfaces.go > /dev/null
+
 echo "Updating README"
 echo "==============="
 go run scripts/install-browsers/main.go

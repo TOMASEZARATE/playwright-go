@@ -104,11 +104,33 @@ func main() {
 
 * **Resilient locators** — find elements the way a user sees the page with `GetByRole`, `GetByLabel`, `GetByPlaceholder`, `GetByText` and `GetByTestId` instead of brittle CSS paths.
 * **Auto-wait** — actions such as `Click` and `Fill` wait for the element to be actionable, and web-first assertions created via `playwright.NewPlaywrightAssertions()` retry until the condition is met. No arbitrary sleeps.
+* **Screenshot assertions** — `ToHaveScreenshot` compares a page or locator with a PNG baseline, retries until it matches, and writes a diff image when it does not.
 * **Full isolation** — every `BrowserContext` is the equivalent of a brand new browser profile at near-zero overhead. Save the authentication state once with `context.StorageState()` and reuse it everywhere.
 * **Trace Viewer** — record a trace via `context.Tracing()` and inspect DOM snapshots, network traffic and console logs afterwards with `playwright show-trace`.
 * **Network interception** — stub and mock requests with `page.Route()`, or monitor all traffic of a page.
 * **Emulation** — mobile devices, geolocation, permissions, color scheme, locale and timezone.
 * **Beyond the DOM** — scenarios that span multiple pages, domains and iframes, shadow-piercing selectors, native mouse and keyboard input, file uploads and downloads.
+
+## Screenshot assertions
+
+`ToHaveScreenshot` captures a PNG and compares it with a baseline, retrying until the pixels match or the assertion timeout elapses. Animations are disabled while capturing. The first run writes a missing baseline; later runs compare against it.
+
+```go
+expect := playwright.NewPlaywrightAssertions()
+err := expect.Page(page).ToHaveScreenshot("landing.png", playwright.PageAssertionsToHaveScreenshotOptions{
+    MaxDiffPixels: playwright.Int(20),
+})
+if err != nil {
+    log.Fatal(err)
+}
+err = expect.Locator(page.Locator("#chart")).ToHaveScreenshot("chart.png")
+```
+
+A relative name is stored next to the calling `_test.go` file, in a `<file>-snapshots` directory. The browser and OS are part of the file name (`landing-chromium-linux.png`), so each platform keeps its own baseline. Set `SnapshotPath` to choose the file yourself.
+
+`UPDATE_SNAPSHOTS=1` (also `true` or `all`) rewrites existing baselines. `UPDATE_SNAPSHOTS=none` fails when the baseline is missing instead of creating it. `UpdateSnapshots` on the options does the same for one call. A test binary that defines its own `-update` flag is honored; the library does not register that flag.
+
+On mismatch the error is a `ScreenshotMismatchError` and three files are written next to the baseline: `-expected`, `-actual` and `-diff`. `MaxDiffPixels`, `MaxDiffPixelRatio` and `Threshold` (default `0.2`) set the tolerance. `Not()` waits until the screenshot differs from the baseline.
 
 ## Docker
 

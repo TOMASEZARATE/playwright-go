@@ -3300,6 +3300,26 @@ type LocatorAssertions interface {
 	//
 	// [accessibility snapshot]: https://playwright.dev/docs/aria-snapshots
 	ToMatchAriaSnapshot(expected string, options ...LocatorAssertionsToMatchAriaSnapshotOptions) error
+
+	// Compares a screenshot of the element with a baseline PNG and retries until
+	// the images match or the timeout runs out.
+	//
+	// name is the baseline file ("button.png"). A relative name is stored next to
+	// the calling test file, in a "<file>-snapshots" directory, with the browser and
+	// GOOS added before the extension ("button-chromium-linux.png"). An absolute
+	// name, or SnapshotPath, selects the file directly. An empty name uses the
+	// calling function.
+	//
+	// A missing baseline is written and the assertion passes. UPDATE_SNAPSHOTS=1
+	// rewrites an existing baseline; UPDATE_SNAPSHOTS=none fails instead of creating
+	// one. UpdateSnapshots on the options overrides the environment. If the test
+	// binary defines an -update flag, passing it also rewrites baselines. This
+	// package does not register that flag.
+	//
+	// A mismatch writes "<stem>-expected.png", "<stem>-actual.png" and
+	// "<stem>-diff.png" next to the baseline, or under DiffDir. Not() retries until
+	// the screenshot differs from the baseline.
+	ToHaveScreenshot(name string, options ...LocatorAssertionsToHaveScreenshotOptions) error
 }
 
 // The Mouse class operates in main-frame CSS pixels relative to the top-left corner of the viewport.
@@ -4532,6 +4552,26 @@ type PageAssertions interface {
 	//
 	//  urlOrRegExp: Expected URL string or RegExp.
 	ToHaveURL(urlOrRegExp any, options ...PageAssertionsToHaveURLOptions) error
+
+	// Compares a screenshot of the page with a baseline PNG and retries until the
+	// images match or the timeout runs out.
+	//
+	// name is the baseline file ("landing.png"). A relative name is stored next to
+	// the calling test file, in a "<file>-snapshots" directory, with the browser and
+	// GOOS added before the extension ("landing-chromium-linux.png"). An absolute
+	// name, or SnapshotPath, selects the file directly. An empty name uses the
+	// calling function.
+	//
+	// A missing baseline is written and the assertion passes. UPDATE_SNAPSHOTS=1
+	// rewrites an existing baseline; UPDATE_SNAPSHOTS=none fails instead of creating
+	// one. UpdateSnapshots on the options overrides the environment. If the test
+	// binary defines an -update flag, passing it also rewrites baselines. This
+	// package does not register that flag.
+	//
+	// A mismatch writes "<stem>-expected.png", "<stem>-actual.png" and
+	// "<stem>-diff.png" next to the baseline, or under DiffDir. Not() retries until
+	// the screenshot differs from the baseline.
+	ToHaveScreenshot(name string, options ...PageAssertionsToHaveScreenshotOptions) error
 }
 
 // Playwright gives you Web-First Assertions with convenience methods for creating assertions that will wait and retry
